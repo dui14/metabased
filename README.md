@@ -1,6 +1,6 @@
-# MetaBased
+# Metabased
 
-MetaBased is a Web3 social platform: users post, follow and chat, mint posts as NFTs, and trade them on an on-chain marketplace on **Base Sepolia** (testnet).
+Metabased is a Web3 social platform: users post, follow and chat, mint posts as NFTs, and trade them on an on-chain marketplace on **Base Sepolia** (testnet).
 
 ---
 
@@ -12,7 +12,6 @@ MetaBased is a Web3 social platform: users post, follow and chat, mint posts as 
 - [Getting Started](#getting-started)
 - [Scripts](#scripts)
 - [Testing](#testing)
-- [CI](#ci)
 - [Deployment](#deployment)
 - [Repository Layout](#repository-layout)
 
@@ -47,9 +46,10 @@ MetaBased is a Web3 social platform: users post, follow and chat, mint posts as 
 | UI | React 18, Tailwind CSS 3, lucide-react |
 | Language | TypeScript 5 |
 | Authentication | Dynamic Labs wallet login, JWT verification with `jose` |
-| Database | Supabase PostgreSQL |
+| Database | PostgreSQL (Supabase) |
 | Storage | Supabase Storage |
-| Realtime | Supabase Realtime Presence, polling for unread counts |
+| Realtime | Supabase Realtime (Postgres changes, Presence) or a Node `ws` server with PostgreSQL `LISTEN/NOTIFY` (see [Realtime modes](#realtime-modes)) |
+| Caching | In-memory TTL cache with prefix-based invalidation on writes |
 | Blockchain | Base Sepolia, ethers v6 |
 | Smart contracts | Solidity 0.8.24, OpenZeppelin 5 (already deployed to Base Sepolia) |
 | Testing | Vitest (API and auth) |
@@ -72,6 +72,22 @@ flowchart LR
 - **Route handlers** (`src/app/api`) authenticate the caller, validate input, write to Supabase and invalidate the cache.
 - **Chain writes** (mint, list, buy, cancel) are signed in the browser by the user's wallet; the server never holds a private key and only reads the chain.
 - **Contracts** (`contracts/`): `NFT721`, `NFT1155`, and an escrow `Marketplace` with platform fees in basis points, listing expiry and reentrancy protection.
+
+### Realtime modes
+
+Chat, presence and notifications run in one of two modes, selected by `USE_LOCAL_DB` / `NEXT_PUBLIC_USE_LOCAL_DB`:
+
+| Mode | Used for | Realtime transport |
+|---|---|---|
+| Self-hosted (`true`) | Production on a VPS with its own PostgreSQL | Node `ws` server (`src/server-ws.ts`) next to Next.js. The database publishes events with `pg_notify`, the server `LISTEN`s on `notification_events` and pushes them to the connected user. Presence is tracked per socket with a heartbeat. |
+| Managed (`false`) | Local development with Supabase | Supabase Realtime: `postgres_changes` per conversation for new messages, Presence for online status. |
+
+```mermaid
+flowchart LR
+  API["Route handler"] -- "INSERT + pg_notify" --> PG[("PostgreSQL")]
+  PG -- "LISTEN notification_events" --> WS["ws server"]
+  WS -- "WebSocket push" --> C["Browser"]
+```
 
 ---
 
@@ -102,6 +118,13 @@ Next.js reads env files from `src/` (`src/.env.local`). Env files are never comm
 | `NEXT_PUBLIC_DYNAMIC_ENV_ID`, `DYNAMIC_JWKS_URL` | Dynamic Labs environment and JWKS |
 | `NEXT_PUBLIC_CHAIN_ID`, `NEXT_PUBLIC_RPC_URL` | `84532`, Base Sepolia RPC |
 | `NEXT_PUBLIC_NFT721_CONTRACT_ADDRESS`, `NEXT_PUBLIC_NFT1155_CONTRACT_ADDRESS`, `NEXT_PUBLIC_MARKETPLACE_CONTRACT_ADDRESS` | Deployed contracts |
+
+Self-hosted mode additionally needs:
+
+| Variable | Purpose |
+|---|---|
+| `LOCAL_DB_HOST`, `LOCAL_DB_PORT`, `LOCAL_DB_USER`, `LOCAL_DB_PASSWORD`, `LOCAL_DB_NAME` | PostgreSQL connection |
+| `WS_PORT`, `NEXT_PUBLIC_WS_URL` | WebSocket server port (default `3001`) and the URL the browser connects to |
 
 ### Database
 
@@ -141,19 +164,15 @@ Tests live in `test/` and do not need a running app, a wallet, or a database:
 
 ---
 
-## CI
-
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push and on pull requests to `main`:
-
-1. App: `tsc --noEmit`, `npm run lint`, `npm run build`
-2. Tests: `npm run test:app`
-3. Secret scan: gitleaks
-
----
-
 ## Deployment
 
-Planned: a VPS running Docker (Next.js standalone image behind a reverse proxy with TLS), with Supabase as the managed database, storage and realtime layer. Contracts are already deployed to Base Sepolia; their addresses are set through the `NEXT_PUBLIC_*_CONTRACT_ADDRESS` env vars.
+Target setup: a single VPS running Docker Compose, with a reverse proxy terminating TLS in front of:
+
+- `app`: Next.js server with the `ws` realtime server
+- `postgres`: PostgreSQL (schema from `supabase/migrations/`)
+- `redis`: shared cache, replacing the in-memory cache so it survives restarts and works across instances (planned)
+
+Supabase Storage keeps serving media. Contracts are already deployed to Base Sepolia; their addresses are set through the `NEXT_PUBLIC_*_CONTRACT_ADDRESS` env vars.
 
 ---
 
