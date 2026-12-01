@@ -44,7 +44,8 @@ src/public/uploads/posts/*
 /CLAUDE.md
 /.claude/
 /.codegraph/
-/.github/
+/.github/*
+!/.github/workflows/
 /ai-context/
 /spec/
 /docs/
