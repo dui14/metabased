@@ -1,7 +1,5 @@
 # MetaBased
 
-[![CI](https://github.com/dui14/metabased/actions/workflows/ci.yml/badge.svg)](https://github.com/dui14/metabased/actions/workflows/ci.yml)
-
 MetaBased is a Web3 social platform: users post, follow and chat, mint posts as NFTs, and trade them on an on-chain marketplace on **Base Sepolia** (testnet).
 
 ---
