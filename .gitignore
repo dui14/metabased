@@ -16,11 +16,13 @@ next-env.d.ts
 /deployments/
 
 # Env and secrets
-.env
-.env*.local
-.env.production
+.env*
 keydata.env
 .mcp.json
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
 
 # Logs and temp
 *.log
