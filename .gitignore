@@ -1,91 +1,49 @@
 # Dependencies
 node_modules/
-/.pnp
-.pnp.js
 
-# Testing
-/coverage
-*.log
-
-# Production build
+# Build
 .next/
 out/
 build/
 dist/
-
-# Environment variables
-.env
-.env*.local
-.env.production
-
-# Debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# OS files
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
-*~
-
-# IDE
-.vscode/
-.idea/
-*.sublime-*
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-
-
-# Vercel
-.vercel
-
-# TypeScript
+coverage/
 *.tsbuildinfo
 next-env.d.ts
 
-# Cache
-.cache/
-.parcel-cache/
-.turbo/
+# Hardhat
+/artifacts/
+/cache/
+/deployments/
 
-# Logs
-logs/
+# Env and secrets
+.env
+.env*.local
+.env.production
+keydata.env
+.mcp.json
+
+# Logs and temp
 *.log
-
-# Temporary files
+logs/
 tmp/
-temp/
-*.tmp
 
-# Backup files
-*.bak
-*.backup
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
 
-test.txt
-fix.txt
-.github/
+# User uploads
 src/public/uploads/avatars/*
 src/public/uploads/posts/*
-deployments
-cache/
-artifacts/
-agents/
-ai/
-ai-context/ 
-api/
-backend/
-frontend/ 
-database/
-review/
-spec/
-testing/
-workflow/
-diagram/
-AGENT.md
+
+# Local-only agent context and docs
+/AGENTS.md
+/CLAUDE.md
+/.claude/
+/.codegraph/
+/.github/
+/ai-context/
+/spec/
+/docs/
+/database/
