@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "cross-env NODE_OPTIONS='--max-old-space-size=10000' next dev",
-    "dev:turbo": "cross-env NODE_OPTIONS='--max-old-space-size=10000' next dev --turbo",
-    "build": "cross-env NODE_OPTIONS='--max-old-space-size=10000' next build",
+    "dev": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next dev",
+    "dev:turbo": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next dev --turbo",
+    "build": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next build",
     "start": "next start",
     "lint": "next lint"
   },
@@ -16,9 +16,7 @@
     "@types/pg": "^8.16.0",
     "clsx": "^2.1.0",
     "ethers": "^6.9.0",
-    "framer-motion": "^10.18.0",
     "jose": "^5.2.0",
-    "jwt-decode": "^4.0.0",
     "lucide-react": "^0.303.0",
     "next": "14.0.4",
     "pg": "^8.16.3",
