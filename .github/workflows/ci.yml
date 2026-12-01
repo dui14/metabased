@@ -45,7 +45,7 @@ jobs:
       - run: npm run build
 
   test:
-    name: Tests (vitest, hardhat)
+    name: Tests (vitest)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +60,6 @@ jobs:
       - run: npm ci
         working-directory: src
       - run: npm run test:app
-      - run: npm run test:contracts
 
   secrets:
     name: Secret scan

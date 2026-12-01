@@ -44,15 +44,15 @@ MetaBased is a Web3 social platform: users post, follow and chat, mint posts as 
 | Layer | Technology |
 |---|---|
 | Framework | Next.js 14 (App Router, Node runtime API routes) |
-| UI | React 18, Tailwind CSS 3, Framer Motion, lucide-react |
+| UI | React 18, Tailwind CSS 3, lucide-react |
 | Language | TypeScript 5 |
 | Authentication | Dynamic Labs wallet login, JWT verification with `jose` |
 | Database | Supabase PostgreSQL |
 | Storage | Supabase Storage |
 | Realtime | Supabase Realtime Presence, polling for unread counts |
 | Blockchain | Base Sepolia, ethers v6 |
-| Smart contracts | Solidity 0.8.24, OpenZeppelin 5, Hardhat |
-| Testing | Vitest (API and auth), Hardhat + Mocha (contracts) |
+| Smart contracts | Solidity 0.8.24, OpenZeppelin 5 (already deployed to Base Sepolia) |
+| Testing | Vitest (API and auth) |
 | Package manager | npm |
 
 ---
@@ -89,7 +89,7 @@ cd src && npm install
 
 ### Environment
 
-Next.js reads env files from `src/` (`src/.env.local`). Hardhat reads the root `.env`. Env files are never committed.
+Next.js reads env files from `src/` (`src/.env.local`). Env files are never committed.
 
 `src/.env.local`:
 
@@ -102,8 +102,6 @@ Next.js reads env files from `src/` (`src/.env.local`). Hardhat reads the root `
 | `NEXT_PUBLIC_DYNAMIC_ENV_ID`, `DYNAMIC_JWKS_URL` | Dynamic Labs environment and JWKS |
 | `NEXT_PUBLIC_CHAIN_ID`, `NEXT_PUBLIC_RPC_URL` | `84532`, Base Sepolia RPC |
 | `NEXT_PUBLIC_NFT721_CONTRACT_ADDRESS`, `NEXT_PUBLIC_NFT1155_CONTRACT_ADDRESS`, `NEXT_PUBLIC_MARKETPLACE_CONTRACT_ADDRESS` | Deployed contracts |
-
-Root `.env` (contracts): `BASE_SEPOLIA_RPC_URL`, `BASE_SEPOLIA_PRIVATE_KEY`, `BASESCAN_API_KEY`.
 
 ### Database
 
@@ -132,9 +130,6 @@ npm run dev
 | `src/` | `npm run build` && `npm run start` | Production build and server |
 | `src/` | `npm run lint` | ESLint (`next/core-web-vitals`) |
 | root | `npm run test:app` | Vitest API and auth tests |
-| root | `npm run test:contracts` | Hardhat contract tests (in-memory network) |
-| root | `npm run contracts:compile` | Compile contracts |
-| root | `npm run contracts:deploy:base-sepolia` | Deploy contracts to Base Sepolia |
 
 ---
 
@@ -143,7 +138,6 @@ npm run dev
 Tests live in `test/` and do not need a running app, a wallet, or a database:
 
 - `test/app/` (Vitest): calls route handlers directly. Auth tests sign JWTs with a locally generated key served from a local JWKS endpoint, so the real `jose` verification path runs without Dynamic Labs. Supabase is replaced with an in-memory fake.
-- `test/contracts/` (Hardhat): mint deadline and fee, escrow, buy with fee split, cancel permissions, and listing expiry.
 
 ---
 
@@ -152,24 +146,23 @@ Tests live in `test/` and do not need a running app, a wallet, or a database:
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push and on pull requests to `main`:
 
 1. App: `tsc --noEmit`, `npm run lint`, `npm run build`
-2. Tests: `npm run test:app`, `npm run test:contracts`
+2. Tests: `npm run test:app`
 3. Secret scan: gitleaks
 
 ---
 
 ## Deployment
 
-Planned: a VPS running Docker (Next.js standalone image behind a reverse proxy with TLS), with Supabase as the managed database, storage and realtime layer. Contracts are deployed with Hardhat to Base Sepolia.
+Planned: a VPS running Docker (Next.js standalone image behind a reverse proxy with TLS), with Supabase as the managed database, storage and realtime layer. Contracts are already deployed to Base Sepolia; their addresses are set through the `NEXT_PUBLIC_*_CONTRACT_ADDRESS` env vars.
 
 ---
 
 ## Repository Layout
 
 ```
-contracts/      Solidity contracts
-scripts/        Hardhat deploy script
+contracts/      Solidity contract sources (deployed, kept for reference)
 supabase/       Supabase CLI migrations
-test/           Vitest (app) and Hardhat (contracts) tests
+test/           Vitest API and auth tests
 src/            Next.js app (app/, components/, lib/, providers/, types/)
 ```
 
